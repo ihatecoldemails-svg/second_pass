@@ -35,7 +35,12 @@ def next_question(text):
         raise HTTPException(status_code=502, detail=str(e))
     
     messages.append({"role": "assistant", "content": reply})
-    return {"reply": reply}
+    return {
+        "reply": reply,
+        "topic": topic,
+        "number": questions_asked(),
+        "total": MAX_QUESTIONS,
+    }
 
 def get_verdict(scores):
     numbers = [
