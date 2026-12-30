@@ -2,9 +2,94 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Second Pass</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Runs before the page is drawn, so dark mode never flashes white.
+    document.documentElement.dataset.theme = localStorage.theme
+      || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
 </head>
 <body>
-  <h1>Second Pass</h1>
+  <header>
+    <a class="logo" href="/">Second Pass</a>
+    <nav>
+      <button id="change-key" class="plain" type="button">API Key</button>
+      <button id="theme" class="plain" type="button" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="solid" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="key-screen" class="narrow" hidden>
+      <h1>Add your Claude key</h1>
+      <p class="lead">It stays on this computer. Interviews use your own API credit.</p>
+      <form>
+        <label for="key">API key</label>
+        <input id="key" type="password" placeholder="sk-ant-..." autocomplete="off" required>
+        <p class="error" role="alert"></p>
+        <div class="actions">
+          <button class="primary">Save Key</button>
+          <a class="plain" href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">Get a Key</a>
+        </div>
+      </form>
+    </section>
+
+    <section id="submit-screen" hidden>
+      <h1>Your code passed. <mark>Can you?</mark></h1>
+      <p class="lead">Defend your solution to an AI interviewer, then get a verdict.</p>
+      <form>
+        <div class="fields">
+          <div>
+            <label for="question">Question</label>
+            <textarea id="question" placeholder="Describe the problem in your own words" required></textarea>
+          </div>
+          <div>
+            <label for="solution">Your solution</label>
+            <textarea id="solution" placeholder="Paste your code" spellcheck="false" required></textarea>
+          </div>
+        </div>
+        <p class="error" role="alert"></p>
+        <div class="actions"><button class="primary">Start Interview</button></div>
+      </form>
+    </section>
+
+    <section id="interview-screen" class="narrow" hidden>
+      <div class="progress"><span id="topic"></span><span id="count"></span></div>
+      <div class="bar"><div id="bar"></div></div>
+      <p id="reply" class="question" aria-live="polite"></p>
+      <form>
+        <div id="voice">
+          <div class="wave" aria-hidden="true"></div>
+          <button id="mic" type="button" aria-label="Answer by voice" aria-pressed="false">
+            <svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect class="solid" x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect class="solid" x="7" y="7" width="10" height="10" rx="2"/></svg>
+          </button>
+          <div class="wave" aria-hidden="true"></div>
+          <p id="mic-status"></p>
+        </div>
+        <label for="answer">Your answer</label>
+        <textarea id="answer" placeholder="Your words appear here. You can also type." required></textarea>
+        <p class="error" role="alert"></p>
+        <div class="actions"><button class="primary">Send Answer</button></div>
+      </form>
+    </section>
+
+    <section id="verdict-screen" class="narrow" hidden>
+      <h1 id="verdict" class="verdict"></h1>
+      <p id="meaning" class="lead"></p>
+      <div id="scores" class="group"></div>
+      <details class="group">
+        <summary>Transcript</summary>
+        <div id="transcript"></div>
+      </details>
+      <div class="actions"><button id="again" class="primary" type="button">Go Again</button></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
 </body>
 </html>
