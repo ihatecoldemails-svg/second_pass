@@ -1,12 +1,12 @@
+import os
 from pathlib import Path
 from typing import Literal
 
 from anthropic import Anthropic, APIError, AuthenticationError, PaymentRequiredError
-from dotenv import load_dotenv
+from dotenv import load_dotenv, set_key
 from pydantic import BaseModel, ValidationError
 
 load_dotenv()
-client = Anthropic(max_retries = 3)
 PROMPT = Path("prompt.md").read_text() 
 
 class AIError(Exception):
@@ -23,9 +23,27 @@ class Scores(BaseModel):
     edge_cases: TopicScore
     trade_offs: TopicScore
 
-def call_claude(messages, system=PROMPT, **extra):
+def has_key():
+    return bool(os.getenv("ANTHROPIC_API_KEY"))
+
+def save_key(key):
+    if not (key.startswith("sk-ant-") and key.isascii()):
+        raise AIError("That doesn't look like a Claude API key.")
     try:
-        return client.messages.parse(
+        Anthropic(api_key=key).models.list(limit=1)
+    except AuthenticationError:
+        raise AIError("That API key didn't work. Check it and try again.")
+    except APIError as e:
+        print(e)
+        raise AIError("Couldn't check that key. Try again in a minute.")
+    set_key(".env", "ANTHROPIC_API_KEY", key)
+    os.environ["ANTHROPIC_API_KEY"] = key
+
+def call_claude(messages, system=PROMPT, **extra):
+    if not has_key():
+        raise AIError("Add your Claude API key first.")
+    try:
+        return Anthropic(max_retries=3).messages.parse(
             model="claude-opus-5-6",
             max_tokens=4000,
             system=system,

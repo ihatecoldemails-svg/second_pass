@@ -1,13 +1,18 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from ai import AIError, ask_ai, get_scores
+from ai import AIError, ask_ai, get_scores, has_key, save_key
 
 app = FastAPI()
 messages = []
 TOPICS = ["approach", "complexity", "edge cases", "trade-offs"]
 QUESTIONS_PER_TOPIC = 2
 MAX_QUESTIONS = len(TOPICS) * QUESTIONS_PER_TOPIC
+
+class Key(BaseModel):
+    key: str
+
 
 class Submission(BaseModel):
     question: str
@@ -47,6 +52,18 @@ def get_verdict(scores):
         return "Strong Hire"
     return "Lean Hire"
 
+@app.get("/key")
+def key_status():
+    return {"saved": has_key()}
+
+@app.post("/key")
+def add_key(body: Key):
+    try:
+        save_key(body.key.strip())
+    except AIError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"saved": True}
+
 @app.post("/start")
 def start(submission: Submission):
     messages.clear()
@@ -67,3 +84,6 @@ def answer(body: Answer):
             raise HTTPException(status_code=502, detail=str(e))
         return {"done": True, "verdict": get_verdict(scores), "scores": scores}
     return next_question(body.text)
+
+# Must stay last: it handles every address the routes above don't.
+app.mount("/", StaticFiles(directory="static", html=True))
