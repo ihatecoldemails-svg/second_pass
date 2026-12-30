@@ -21,8 +21,9 @@ def ask_ai(messages):
         raise AIError("Your API key didn't work. Check it and try again.")
     except PaymentRequiredError:
         raise AIError("You're out of API credit.")
-    except APIError:
-        raise AIError("Couldn't reach Claude. Try again in a minute.")
+    except APIError as e:
+        print(e)
+        raise AIError("Something went wrong with Claude. Try again in a minute.")
     return "".join(block.text for block in reply.content if block.type == "text")
 
 if __name__ == "__main__":

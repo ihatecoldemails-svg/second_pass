@@ -38,6 +38,8 @@ def answer(body: Answer):
         raise HTTPException(400, "Start an interview first.")
     asked = sum(m["role"] == "assistant" for m in messages)
     if asked >= MAX_QUESTIONS:
+        if messages[-1]["role"] == "user":
+            raise HTTPException(400, "This interview is over. Start a new one.")
         messages.append({"role": "user", "content": body.text})
         return {"reply": "Interview over.", "done": True}
     return next_question(body.text)
