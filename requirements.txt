@@ -1,4 +1,4 @@
-anthropic
-python-dotenv
-fastapi
-uvicorn
+anthropic>=2.25
+python-dotenv>=1.2.2
+fastapi>=0.170
+uvicorn>=0.58

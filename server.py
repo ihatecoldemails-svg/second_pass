@@ -1,10 +1,13 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from ai import AIError, ask_ai, get_scores, has_key, save_key
 
 app = FastAPI()
+# Only answer this computer, so other websites can't reach your key or interview.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 messages = []
 TOPICS = ["approach", "complexity", "edge cases", "trade-offs"]
 QUESTIONS_PER_TOPIC = 2
